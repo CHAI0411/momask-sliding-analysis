@@ -1,62 +1,62 @@
 import numpy as np
 import matplotlib.pyplot as plt
 import argparse
-from calc_slide_v3 import BVHParser, compute_slide_distance  # 引用你之前的脚本
+from calc_slide_v3 import BVHParser, compute_slide_distance  # Reference to your previous script
 
 def plot_foot_displacement(bvh_path, output_name):
     """
-    绘制脚部关节随时间变化的位移曲线
-    bvh_path: BVH文件路径
-    output_name: 输出图片文件名
+    Plot foot joint displacement over time
+    bvh_path: BVH file path
+    output_name: Output image filename
     """
-    # 解析BVH文件
+    # Parse BVH file
     bvh = BVHParser(bvh_path)
-    # 计算世界坐标
+    # Compute world coordinates
     world_pos = bvh.compute_world_positions()
     
-    # 选择一只脚（例如左脚，你可以根据需要修改）
-    foot_joint = 'LeftFoot'  # 或是 'RightFoot'
+    # Select a foot (e.g., left foot, modify as needed)
+    foot_joint = 'LeftFoot'  # or 'RightFoot'
     if foot_joint not in world_pos:
-        # 如果找不到指定关节，尝试其他常用名称
+        # If specified joint not found, try other common names
         possible_names = ['LeftFoot', 'RightFoot', 'LeftLeg', 'RightLeg']
         for name in possible_names:
             if name in world_pos:
                 foot_joint = name
                 break
         else:
-            print("错误: 未找到脚部关节。")
+            print("Error: Foot joint not found.")
             return
     
-    # 提取位移数据
+    # Extract displacement data
     positions = world_pos[foot_joint]  # (T, 3)
-    displacements = np.linalg.norm(np.diff(positions, axis=0), axis=1)  # 计算每帧位移
+    displacements = np.linalg.norm(np.diff(positions, axis=0), axis=1)  # displacement per frame
     
-    # 创建时间轴（假设20fps，帧率可从BVH中读取，此处默认）
+    # Create time axis (assume 20fps, frame rate can be read from BVH, here default)
     fps = 20
-    time = np.arange(len(displacements)) / fps  # 帧数转换为秒
+    time = np.arange(len(displacements)) / fps  # convert frames to seconds
     
-    # 绘制折线图
+    # Plot line chart
     plt.figure(figsize=(10, 6))
     plt.plot(time, displacements, label=f"{foot_joint} Displacement", color='blue', linewidth=1.5)
-    plt.axhline(y=0.05, color='red', linestyle='--', label='Sliding Threshold')  # 滑步阈值线
+    plt.axhline(y=0.05, color='red', linestyle='--', label='Sliding Threshold')  # slide threshold line
     
-    # 设置坐标轴标签和标题
+    # Set axis labels and title
     plt.xlabel('Time (seconds)', fontsize=12)
     plt.ylabel('Displacement (units/frame)', fontsize=12)
     plt.title(f'Foot Displacement Over Time for {bvh_path.split("/")[-1]}', fontsize=14)
     plt.legend()
     plt.grid(True, linestyle='--', alpha=0.7)
     
-    # 保存图片（高分辨率，适合论文使用）
+    # Save image (high resolution, suitable for papers)
     plt.savefig(f"{output_name}.png", dpi=300, bbox_inches='tight')
-    print(f"图片已保存为: {output_name}.png")
-    # 可选：显示图片
+    print(f"Image saved as: {output_name}.png")
+    # Optional: display image
     # plt.show()
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description='绘制脚部位移折线图')
-    parser.add_argument('--bvh', required=True, help='BVH文件路径')
-    parser.add_argument('--out', required=True, help='输出图片文件名（不含后缀）')
+    parser = argparse.ArgumentParser(description='Plot foot displacement line chart')
+    parser.add_argument('--bvh', required=True, help='BVH file path')
+    parser.add_argument('--out', required=True, help='Output image filename (without extension)')
     args = parser.parse_args()
     
     plot_foot_displacement(args.bvh, args.out)
